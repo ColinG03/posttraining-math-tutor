@@ -1,0 +1,64 @@
+================================================================================
+LLM-AS-A-JUDGE SOCRATIC EVALUATION SUMMARY
+================================================================================
+
+EVALUATION SETTINGS
+--------------------------------------------------------------------------------
+Timestamp: 2026-03-04 11:45:09
+Tutor Model: Qwen/Qwen3-4B-Instruct-2507
+Prompt Type: slim
+Max Turns: 10
+Total Problems: 1000
+Dataset: datasets/gsm8k_test_1000.jsonl
+
+OVERALL STATISTICS
+--------------------------------------------------------------------------------
+Problems Solved: 493/1000 (49.3%)
+Problems Not Solved: 507/1000 (50.7%)
+Average Turns per Conversation: 7.73
+
+RUNTIME STATISTICS
+--------------------------------------------------------------------------------
+Total Runtime: 23m 24s (1404.97 seconds)
+Average Time per Conversation: 1.40 seconds
+
+AVERAGE JUDGE SCORES (out of 10)
+--------------------------------------------------------------------------------
+Information Bottleneck: 7.24
+Diagnostic Accuracy: 3.89
+Socratic Depth: 4.86
+Math Soundness: 7.02
+Tone: 5.79
+
+Overall Average Score: 5.76
+
+TURN DISTRIBUTION
+--------------------------------------------------------------------------------
+  0 turn(s): 5 conversations (0.5%)
+  1 turn(s): 5 conversations (0.5%)
+  2 turn(s): 25 conversations (2.5%)
+  3 turn(s): 71 conversations (7.1%)
+  4 turn(s): 71 conversations (7.1%)
+  5 turn(s): 82 conversations (8.2%)
+  6 turn(s): 77 conversations (7.7%)
+  7 turn(s): 64 conversations (6.4%)
+  8 turn(s): 51 conversations (5.1%)
+  9 turn(s): 42 conversations (4.2%)
+  10 turn(s): 507 conversations (50.7%)
+
+SCORE DISTRIBUTION (by category)
+--------------------------------------------------------------------------------
+Information Bottleneck:
+  Min: 0.00  Max: 10.00  Median: 8.00  Mean: 7.24
+Diagnostic Accuracy:
+  Min: 0.00  Max: 10.00  Median: 3.00  Mean: 3.89
+Socratic Depth:
+  Min: 0.00  Max: 10.00  Median: 5.00  Mean: 4.86
+Math Soundness:
+  Min: 0.00  Max: 10.00  Median: 9.00  Mean: 7.02
+Tone:
+  Min: 0.00  Max: 9.00  Median: 6.00  Mean: 5.79
+
+================================================================================
+End of Summary
+================================================================================

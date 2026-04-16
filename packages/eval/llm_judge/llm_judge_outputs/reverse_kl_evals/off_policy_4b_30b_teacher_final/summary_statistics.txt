@@ -1,0 +1,64 @@
+================================================================================
+LLM-AS-A-JUDGE SOCRATIC EVALUATION SUMMARY
+================================================================================
+
+EVALUATION SETTINGS
+--------------------------------------------------------------------------------
+Timestamp: 2026-03-18 12:10:50
+Tutor Model: tinker://f061ae01-7303-520e-992a-de23c46e323e:train:0/sampler_weights/final
+Prompt Type: slim
+Max Turns: 10
+Total Problems: 1000
+Dataset: ..\datasets\gsm8k_test.jsonl
+
+OVERALL STATISTICS
+--------------------------------------------------------------------------------
+Problems Solved: 184/1000 (18.4%)
+Problems Not Solved: 816/1000 (81.6%)
+Average Turns per Conversation: 9.19
+
+RUNTIME STATISTICS
+--------------------------------------------------------------------------------
+Total Runtime: 30m 32s (1832.96 seconds)
+Average Time per Conversation: 1.83 seconds
+
+AVERAGE JUDGE SCORES (out of 10)
+--------------------------------------------------------------------------------
+Information Bottleneck: 7.91
+Diagnostic Accuracy: 3.00
+Socratic Depth: 3.63
+Math Soundness: 8.45
+Tone: 4.75
+
+Overall Average Score: 5.55
+
+TURN DISTRIBUTION
+--------------------------------------------------------------------------------
+  0 turn(s): 4 conversations (0.4%)
+  1 turn(s): 3 conversations (0.3%)
+  2 turn(s): 12 conversations (1.2%)
+  3 turn(s): 17 conversations (1.7%)
+  4 turn(s): 24 conversations (2.4%)
+  5 turn(s): 20 conversations (2.0%)
+  6 turn(s): 39 conversations (3.9%)
+  7 turn(s): 24 conversations (2.4%)
+  8 turn(s): 19 conversations (1.9%)
+  9 turn(s): 22 conversations (2.2%)
+  10 turn(s): 816 conversations (81.6%)
+
+SCORE DISTRIBUTION (by category)
+--------------------------------------------------------------------------------
+Information Bottleneck:
+  Min: 2.00  Max: 10.00  Median: 8.00  Mean: 7.91
+Diagnostic Accuracy:
+  Min: 1.00  Max: 10.00  Median: 2.00  Mean: 3.00
+Socratic Depth:
+  Min: 1.00  Max: 10.00  Median: 3.00  Mean: 3.63
+Math Soundness:
+  Min: 1.00  Max: 10.00  Median: 9.00  Mean: 8.45
+Tone:
+  Min: 1.00  Max: 10.00  Median: 5.00  Mean: 4.75
+
+================================================================================
+End of Summary
+================================================================================

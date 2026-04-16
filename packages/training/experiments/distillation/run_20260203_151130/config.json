@@ -1,0 +1,43 @@
+{
+  "learning_rate": 0.0001,
+  "dataset_configs": [
+    {
+      "dataset_builder": {
+        "seeds_file": "<class 'pathlib._local.WindowsPath'>",
+        "tutor_model_name": "Qwen/Qwen3-8B",
+        "student_model_name": "moonshotai/Kimi-K2-Thinking",
+        "student_profile": "You are a middle school student working on math word problems.\nYou sometimes get confused by multi-step problems and need guidance.\nYou're eager to learn but can get frustrated when you don't understand.\nYou appreciate encouragement and clear explanations.\nWhen you understand something, you try to explain your thinking.",
+        "groups_per_batch": 4,
+        "num_envs": 1,
+        "max_turns": 5,
+        "limit": 100,
+        "base_url": null,
+        "seeds_files": null
+      },
+      "teacher_config": {
+        "base_model": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+        "load_checkpoint_path": null
+      },
+      "groups_per_batch": 4
+    }
+  ],
+  "model_name": "Qwen/Qwen3-8B",
+  "max_tokens": 2048,
+  "temperature": 1.0,
+  "compute_post_kl": false,
+  "evaluator_builders": [],
+  "lora_rank": 32,
+  "kl_penalty_coef": 1.0,
+  "kl_discount_factor": 0.0,
+  "loss_fn": "importance_sampling",
+  "loss_fn_config": null,
+  "num_substeps": 1,
+  "wandb_project": null,
+  "wandb_name": null,
+  "log_path": "./experiments/distillation/run_20260203_151130",
+  "base_url": null,
+  "enable_trace": false,
+  "eval_every": 20,
+  "save_every": 20,
+  "load_checkpoint_path": null
+}

@@ -1,0 +1,89 @@
+# =============================================================================
+# Supervised Fine-Tuning Configuration
+# =============================================================================
+# This configuration file defines the settings for fine-tuning a base model
+# to become a math tutoring assistant.
+
+# Training backend: local, tinker, openai, together
+backend: tinker
+
+# =============================================================================
+# Model Configuration
+# =============================================================================
+model:
+  # Base model to fine-tune
+  base_model: Qwen/Qwen3-8B
+
+  # Model type: causal_lm (decoder-only)
+  model_type: causal_lm
+
+  # Use Parameter-Efficient Fine-Tuning (PEFT/LoRA)
+  use_peft: true
+
+  # PEFT configuration (LoRA)
+  peft_config:
+    r: 32  # LoRA rank
+    lora_alpha: 32  # LoRA alpha (scaling)
+    lora_dropout: 0.05
+    target_modules:
+      - q_proj
+      - v_proj
+      - k_proj
+      - o_proj
+
+# =============================================================================
+# Data Configuration
+# =============================================================================
+data:
+  # Path to training data (JSONL format; use mathdial_offpolicy.jsonl for Phase 3)
+  train_file: ../data/processed/mathdial_offpolicy.jsonl
+
+  # Optional evaluation data
+  eval_file: null
+
+  # Maximum sequence length (16384 for multi-turn Qwen3 conversations)
+  max_seq_length: 16384
+
+  # Prompt template: default, chat, instruct
+  prompt_template: chat
+
+# =============================================================================
+# Training Hyperparameters
+# =============================================================================
+training:
+  # Output directory for checkpoints and final model
+  output_dir: outputs/sft_qwen3_8b_mathdial
+
+  # Number of training epochs
+  num_epochs: 3
+
+  # Batch size per device
+  batch_size: 4
+
+  # Gradient accumulation steps (effective batch = batch_size * grad_accum)
+  gradient_accumulation_steps: 4
+
+  # Learning rate (1e-5 for fine-tuning instruction-tuned Qwen3-8B)
+  learning_rate: 1.0e-5
+
+  # Warmup ratio (fraction of total steps)
+  warmup_ratio: 0.1
+
+  # Weight decay for AdamW
+  weight_decay: 0.01
+
+  # Max gradient norm for clipping
+  max_grad_norm: 1.0
+
+  # Logging frequency
+  logging_steps: 10
+
+  # Evaluation frequency
+  eval_steps: 100
+
+  # Checkpoint saving frequency
+  save_steps: 500
+
+  # Random seed for reproducibility
+  seed: 42
+

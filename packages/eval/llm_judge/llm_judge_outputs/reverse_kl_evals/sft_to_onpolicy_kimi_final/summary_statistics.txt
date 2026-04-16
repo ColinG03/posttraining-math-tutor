@@ -1,0 +1,70 @@
+================================================================================
+LLM-AS-A-JUDGE SOCRATIC EVALUATION SUMMARY
+================================================================================
+
+EVALUATION SETTINGS
+--------------------------------------------------------------------------------
+Timestamp: 2026-03-24 15:53:05
+Tutor Model: tinker://df6c4b3f-4f66-5932-bad5-12a945001731:train:0/sampler_weights/final
+Prompt Type: slim
+Max Turns: 10
+Total Problems: 1000
+Dataset: /Users/colin.gould/Desktop/code/capstone/posttraining-math-tutor/packages/eval/datasets/gsm8k_test_1000.jsonl
+
+OVERALL STATISTICS
+--------------------------------------------------------------------------------
+Problems Solved: 289/1000 (28.9%)
+Problems Not Solved: 711/1000 (71.1%)
+Average Turns per Conversation: 8.83
+
+RUNTIME STATISTICS
+--------------------------------------------------------------------------------
+Total Runtime: 2h 15m 8s (8108.91 seconds)
+Average Time per Conversation: 8.11 seconds
+
+PER-CONVERSATION TIMING (seconds)
+  Min:    168.2s
+  Median: 711.0s
+  p95:    1138.0s
+  Max:    2232.4s
+
+AVERAGE JUDGE SCORES (out of 10)
+--------------------------------------------------------------------------------
+Information Bottleneck: 7.58
+Diagnostic Accuracy: 4.87
+Socratic Depth: 5.49
+Math Soundness: 7.96
+Tone: 6.26
+
+Overall Average Score: 6.43
+
+TURN DISTRIBUTION
+--------------------------------------------------------------------------------
+  0 turn(s): 5 conversations (0.5%)
+  1 turn(s): 5 conversations (0.5%)
+  2 turn(s): 10 conversations (1.0%)
+  3 turn(s): 30 conversations (3.0%)
+  4 turn(s): 30 conversations (3.0%)
+  5 turn(s): 37 conversations (3.7%)
+  6 turn(s): 36 conversations (3.6%)
+  7 turn(s): 49 conversations (4.9%)
+  8 turn(s): 46 conversations (4.6%)
+  9 turn(s): 41 conversations (4.1%)
+  10 turn(s): 711 conversations (71.1%)
+
+SCORE DISTRIBUTION (by category)
+--------------------------------------------------------------------------------
+Information Bottleneck:
+  Min: 0.00  Max: 10.00  Median: 8.00  Mean: 7.58
+Diagnostic Accuracy:
+  Min: 0.00  Max: 10.00  Median: 5.00  Mean: 4.87
+Socratic Depth:
+  Min: 0.00  Max: 10.00  Median: 6.00  Mean: 5.49
+Math Soundness:
+  Min: 0.00  Max: 10.00  Median: 9.00  Mean: 7.96
+Tone:
+  Min: 0.00  Max: 10.00  Median: 6.00  Mean: 6.26
+
+================================================================================
+End of Summary
+================================================================================

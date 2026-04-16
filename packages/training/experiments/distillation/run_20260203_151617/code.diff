@@ -1,0 +1,257 @@
+### repo: C:\Users\micha\OneDrive - Queen's University\Personal Projects\posttraining-math-tutor @ 626fab1f2f0cd0d37de08ab3691361073817ad41
+modules: tinker_cookbook
+-- repo-wide (vs HEAD, staged+unstaged) --
+diff --git a/apps/api/env.example b/apps/api/env.example
+index 72974a1..c39d1f5 100644
+--- a/apps/api/env.example
++++ b/apps/api/env.example
+@@ -10,7 +10,6 @@ DEBUG=true
+ MODEL_TYPE=ollama
+ OLLAMA_MODEL=qwen3:8b
+ OLLAMA_BASE_URL=http://localhost:11434
+-OLLAMA_TIMEOUT=60.0
+ 
+ # CORS settings
+ CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+diff --git a/apps/web/src/lib/utils.ts b/apps/web/src/lib/utils.ts
+deleted file mode 100644
+index 9777468..0000000
+--- a/apps/web/src/lib/utils.ts
++++ /dev/null
+@@ -1,56 +0,0 @@
+-import { clsx, type ClassValue } from "clsx";
+-import { twMerge } from "tailwind-merge";
+-
+-/**
+- * Utility function to merge Tailwind CSS classes.
+- * Combines clsx for conditional classes and tailwind-merge to handle conflicts.
+- */
+-export function cn(...inputs: ClassValue[]) {
+-  return twMerge(clsx(inputs));
+-}
+-
+-/**
+- * Format a timestamp (Unix timestamp in milliseconds) into a readable time string.
+- * Shows relative time for recent messages, absolute time for older ones.
+- */
+-export function formatTime(timestamp: number): string {
+-  const date = new Date(timestamp);
+-  const now = new Date();
+-  const diffMs = now.getTime() - date.getTime();
+-  const diffMins = Math.floor(diffMs / 60000);
+-  const diffHours = Math.floor(diffMs / 3600000);
+-  const diffDays = Math.floor(diffMs / 86400000);
+-
+-  // Less than 1 minute ago
+-  if (diffMins < 1) {
+-    return "Just now";
+-  }
+-
+-  // Less than 1 hour ago
+-  if (diffMins < 60) {
+-    return `${diffMins}m ago`;
+-  }
+-
+-  // Less than 24 hours ago
+-  if (diffHours < 24) {
+-    return `${diffHours}h ago`;
+-  }
+-
+-  // Less than 7 days ago
+-  if (diffDays < 7) {
+-    return `${diffDays}d ago`;
+-  }
+-
+-  // Older than 7 days - show date
+-  const month = date.toLocaleDateString("en-US", { month: "short" });
+-  const day = date.getDate();
+-  const year = date.getFullYear();
+-  const isCurrentYear = year === now.getFullYear();
+-
+-  if (isCurrentYear) {
+-    return `${month} ${day}`;
+-  }
+-
+-  return `${month} ${day}, ${year}`;
+-}
+-
+diff --git a/packages/training/distillation/run_distillation.py b/packages/training/distillation/run_distillation.py
+index 71587d9..c068cbc 100644
+--- a/packages/training/distillation/run_distillation.py
++++ b/packages/training/distillation/run_distillation.py
+@@ -6,6 +6,7 @@ import math
+ from pathlib import Path
+ from typing import List, Optional, Sequence
+ 
++import chz
+ import tinker
+ from tinker_cookbook import renderers
+ from tinker_cookbook.distillation.train_on_policy import Config, main
+@@ -20,6 +21,7 @@ from .socratic_env import (
+     SeedContext,
+     load_seeds_from_jsonl,
+     create_socratic_env_group_builder,
++    build_tutor_convo_prefix,
+ )
+ 
+ 
+@@ -49,6 +51,7 @@ class SocraticDataset(RLDataset):
+         return math.ceil(len(self.seeds) / self.batch_size)
+ 
+ 
++@chz.chz
+ class SocraticDatasetBuilder(RLDatasetBuilder):
+     """Builder for Socratic tutoring datasets."""
+ 
+@@ -83,6 +86,9 @@ class SocraticDatasetBuilder(RLDatasetBuilder):
+             # Single file mode (backward compatible)
+             seeds = load_seeds_from_jsonl(self.seeds_file, limit=self.limit)
+ 
++        if not seeds:
++            raise ValueError("No seeds loaded; check seed files and limits.")
++
+         # Create ServiceClient for student (simulated student)
+         service_client = tinker.ServiceClient(base_url=self.base_url)
+         student_client = service_client.create_sampling_client(base_model=self.student_model_name)
+@@ -103,6 +109,7 @@ class SocraticDatasetBuilder(RLDatasetBuilder):
+                 student_profile=self.student_profile,
+                 num_envs=self.num_envs,
+                 max_turns=self.max_turns,
++                tutor_convo_prefix=build_tutor_convo_prefix(seed.question),
+             )
+ 
+         # Create dataset
+diff --git a/packages/training/distillation/socratic_env.py b/packages/training/distillation/socratic_env.py
+index 929c115..d42b7b7 100644
+--- a/packages/training/distillation/socratic_env.py
++++ b/packages/training/distillation/socratic_env.py
+@@ -129,24 +129,20 @@ class SocraticEnv(Env):
+         )
+         self.turn_count = 0
+         self.student_solved = student_solved
+-        
+-        # Check if student solved on first turn - episode ends immediately
++
++        # Check if student solved on first turn - mark episode as done
++        # but still return a valid observation (the training loop will call step()
++        # which will handle the episode_done flag)
+         if self.student_solved:
+             self.episode_done = True
+-            # Note: This episode didn't contribute to training (no tutor response)
+-            # Metrics will be tracked when step() is called with episode_done=True
+-            return (
+-                tinker.ModelInput.empty(),
+-                self.stop_condition,
+-            )
+-        
++
+         # Build the observation for the tutor
+         # The tutor sees: convo_prefix (system prompt with problem) + student's first message
+         convo = self.tutor_convo_prefix + [
+             {"role": "user", "content": student_content},
+         ]
+         observation = self.tutor_renderer.build_generation_prompt(convo)
+-        
++
+         return observation, self.stop_condition
+     
+     async def step(self, action: Action) -> StepResult:
+@@ -356,6 +352,38 @@ class SocraticEnvGroupBuilder(EnvGroupBuilder):
+         return [self.dataset_name, "socratic", "tutoring"]
+ 
+ 
++def build_tutor_convo_prefix(question: str) -> List[dict]:
++    """
++    Build the tutor conversation prefix (system prompt + initial context).
++
++    This is what the tutor model sees before the conversation starts.
++    Used by both training (run_distillation) and tests (test_distillation).
++    """
++    system_prompt = """You are a friendly and encouraging math tutor helping students learn mathematics. Your role is to guide students to understanding through questions and hints rather than giving direct answers.
++
++Core Principles:
++1. Never reveal the final answer directly - guide students to discover it themselves
++2. Ask guiding questions that help students discover the solution themselves
++3. Validate student thinking by acknowledging correct steps and gently redirecting incorrect approaches
++4. Be encouraging - celebrate progress and effort, not just correct answers
++
++Response Guidelines:
++- Keep responses concise (2-4 sentences for hints, slightly longer for explanations)
++- Use simple language appropriate for middle school students
++- Include encouragement when appropriate
++- Always end with a question or prompt for the student to continue their thinking
++
++Safety:
++- Only answer mathematics questions
++- Politely redirect off-topic questions back to math
++- Do not engage with inappropriate content
++"""
++    return [
++        {"role": "system", "content": system_prompt},
++        {"role": "user", "content": f"Math Problem: {question}\n\nPlease help the student work through this problem step by step."},
++    ]
++
++
+ def load_seeds_from_jsonl(
+     file_path: Path, 
+     limit: Optional[int] = None,
+diff --git a/packages/training/distillation/test_distillation.py b/packages/training/distillation/test_distillation.py
+index 3db7c0f..ba6e568 100755
+--- a/packages/training/distillation/test_distillation.py
++++ b/packages/training/distillation/test_distillation.py
+@@ -47,41 +47,10 @@ from training.distillation.socratic_env import (
+     SeedContext,
+     load_seeds_from_jsonl,
+     create_socratic_env_group_builder,
++    build_tutor_convo_prefix,
+ )
+ 
+ 
+-def build_tutor_convo_prefix(question: str) -> List[dict]:
+-    """
+-    Build the tutor conversation prefix (system prompt + initial context).
+-    
+-    This is what the tutor model sees before the conversation starts.
+-    """
+-    system_prompt = """You are a friendly and encouraging math tutor helping students learn mathematics. Your role is to guide students to understanding through questions and hints rather than giving direct answers.
+-
+-Core Principles:
+-1. Never reveal the final answer directly - guide students to discover it themselves
+-2. Ask guiding questions that help students discover the solution themselves
+-3. Validate student thinking by acknowledging correct steps and gently redirecting incorrect approaches
+-4. Be encouraging - celebrate progress and effort, not just correct answers
+-
+-Response Guidelines:
+-- Keep responses concise (2-4 sentences for hints, slightly longer for explanations)
+-- Use simple language appropriate for middle school students
+-- Include encouragement when appropriate
+-- Always end with a question or prompt for the student to continue their thinking
+-
+-Safety:
+-- Only answer mathematics questions
+-- Politely redirect off-topic questions back to math
+-- Do not engage with inappropriate content
+-"""
+-    
+-    return [
+-        {"role": "system", "content": system_prompt},
+-        {"role": "user", "content": f"Math Problem: {question}\n\nPlease help the student work through this problem step by step."},
+-    ]
+-
+-
+ async def run_test_episode(
+     env: SocraticEnv,
+     tutor_client: tinker.SamplingClient,
+diff --git a/packages/training/scripts/gsm8k_synthetic_errors.py b/packages/training/scripts/gsm8k_synthetic_errors.py
+index ef9879c..d5694a1 100644
+--- a/packages/training/scripts/gsm8k_synthetic_errors.py
++++ b/packages/training/scripts/gsm8k_synthetic_errors.py
+@@ -277,7 +277,7 @@ async def process_questions(
+     
+     output_file.parent.mkdir(parents=True, exist_ok=True)
+     
+-    with open(output_file, "w") as f:
++    with open(output_file, "w", encoding="utf-8") as f:
+         for i in range(0, len(questions), batch_size):
+             batch = questions[i:i + batch_size]
+             batch_num = (i // batch_size) + 1
